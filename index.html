@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi San Valentín ❤️</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/833/833472.png" type="image/x-icon">
+    
+    <style>
+        body {
+            margin: 0; padding: 0;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh;
+            /* f1.jpg como fondo de Snoopy */
+            background: url('f1.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Arial', sans-serif; overflow: hidden; text-align: center;
+            touch-action: manipulation;
+        }
+
+        .overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.4); z-index: 0;
+        }
+
+        /* --- FOTOS VOLADORAS (Ajustadas para celular) --- */
+        .foto-voladora {
+            position: absolute; 
+            width: 85px; height: 85px; 
+            border: 3px solid white; border-radius: 10px;
+            object-fit: cover; z-index: 1;
+            animation: flotar 5s linear infinite; opacity: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        @keyframes flotar {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- CAJA DE REGALO --- */
+        #pantalla-regalo { z-index: 10; cursor: pointer; position: relative; scale: 0.9; }
+        
+        .moño-rojo { display: flex; justify-content: center; margin-bottom: -10px; }
+        .lazo {
+            width: 35px; height: 35px; background: #ff0000;
+            border-radius: 50% 50% 0 50%; transform: rotate(45deg);
+            margin: 0 2px; border: 2px solid #b30000;
+        }
+        .lazo-derecho { transform: rotate(135deg); border-radius: 50% 50% 50% 0; }
+
+        .tapa-blanca {
+            width: 130px; height: 30px; background: #ffffff;
+            margin: 0 auto; border-radius: 3px; position: relative; z-index: 2; border: 1px solid #ccc;
+        }
+        .cinta-t { width: 25px; height: 100%; background: #ff0000; margin: 0 auto; }
+
+        .caja-blanca {
+            width: 110px; height: 90px; background: #ffffff;
+            margin: -5px auto 0 auto; border-radius: 0 0 5px 5px;
+            position: relative; border: 1px solid #ccc;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .cinta-c { width: 25px; height: 100%; background: #ff0000; margin: 0 auto; }
+
+        /* --- CONTENIDO ADAPTADO --- */
+        #contenido { 
+            display: none; z-index: 5; position: relative;
+            background: rgba(255, 255, 255, 0.95); padding: 25px; 
+            border-radius: 20px; width: 80%; max-width: 320px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 { font-size: 1.5rem; color: #d63384; margin-bottom: 15px; }
+
+        .botones { 
+            display: flex; flex-direction: column; /* Botones en lista para celular */
+            gap: 15px; margin-top: 20px; align-items: center;
+            min-height: 140px;
+        }
+        
+        button { 
+            padding: 15px 30px; font-size: 1.1rem; border: none; 
+            border-radius: 50px; cursor: pointer; font-weight: bold; width: 100%;
+        }
+        #btn-si { background: #ff4d6d; color: white; order: 1; }
+        #btn-no { background: #f0f0f0; color: #555; order: 2; position: relative; }
+
+        /* Ajustes para PC */
+        @media (min-width: 600px) {
+            .foto-voladora { width: 110px; height: 110px; }
+            .botones { flex-direction: row; min-height: 100px; }
+            #contenido { max-width: 350px; }
+            button { width: auto; }
+        }
+
+        .snoopy-final { position: absolute; font-size: 40px; z-index: 20; animation: explotar 2s forwards; }
+        @keyframes explotar { to { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+    <div id="contenedor-fotos"></div>
+
+    <div id="pantalla-regalo" onclick="abrirRegalo()">
+        <div class="moño-rojo"><div class="lazo"></div><div class="lazo lazo-derecho"></div></div>
+        <div class="tapa-blanca"><div class="cinta-t"></div></div>
+        <div class="caja-blanca"><div class="cinta-c"></div></div>
+        <h2 style="color: #d63384; margin-top: 25px;">¡Tengo algo para ti!</h2>
+        <p style="color: #888; font-size: 0.8rem;">(Toca el regalo)</p>
+    </div>
+
+    <div id="contenido">
+        <h1>¿Quieres ser mi San Valentín? ❤️</h1>
+        <div class="botones">
+            <button id="btn-si" onclick="aceptar()">¡SÍ!</button>
+            <button id="btn-no" onmouseover="moverNo()" onclick="moverNo()">No</button>
+        </div>
+    </div>
+
+    <audio id="musica" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Lista de tus fotos (revisa si son .jpg o .jpeg)
+        const misFotos = ['f2.jpg', 'f3.jpg', 'f4.jpg', 'f5.jpg', 'f6.jpeg', 'f7.jpeg', 'f8.jpeg', 'f9.jpeg'];
+
+        function abrirRegalo() {
+            document.getElementById('pantalla-regalo').style.display = 'none';
+            document.getElementById('contenido').style.display = 'block';
+            document.getElementById('musica').play().catch(() => {});
+            crearLluvia();
+        }
+
+        function crearLluvia() {
+            const contenedor = document.getElementById('contenedor-fotos');
+            misFotos.forEach((foto, index) => {
+                let img = document.createElement('img');
+                img.src = foto; 
+                img.className = 'foto-voladora';
+                
+                // Evita que las fotos se peguen a los bordes (del 10% al 80% de la pantalla)
+                let randomX = Math.floor(Math.random() * 70) + 10;
+                img.style.left = randomX + '%';
+                
+                img.style.animationDelay = (index * 0.7) + 's';
+                contenedor.appendChild(img);
+            });
+        }
+
+        function moverNo() {
+            const btn = document.getElementById('btn-no');
+            // Mantiene el botón dentro del área visible del celular
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth - 40) + 20;
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight - 40) + 20;
+            
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function aceptar() {
+            for(let i=0; i<15; i++) {
+                let c = document.createElement('div');
+                c.innerHTML = "🐶❤️";
+                c.className = "snoopy-final";
+                c.style.left = "50%"; c.style.top = "50%";
+                c.style.setProperty('--x', (Math.random()*300 - 150) + 'px');
+                c.style.setProperty('--y', (Math.random()*300 - 150) + 'px');
+                document.body.appendChild(c);
+            }
+
+            setTimeout(() => {
+                const mensaje = "¡SÍ QUIERO SER TU SAN VALENTÍN! ❤️";
+                const telefono = "593979357856"; 
+                window.open(`https://api.whatsapp.com/send?phone=${telefono}&text=${encodeURIComponent(mensaje)}`, '_blank');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
